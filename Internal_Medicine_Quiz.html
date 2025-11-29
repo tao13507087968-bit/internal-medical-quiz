@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internal Medicine Master Quiz (Topics 1-10)</title>
+    <style>
+        :root { --primary: #007bff; --success: #28a745; --danger: #dc3545; --bg: #f8f9fa; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg); color: #333; line-height: 1.6; margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 25px; font-size: 1.8rem; }
+        
+        /* Navigation Tabs */
+        .tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 25px; border-bottom: 2px solid #eee; padding-bottom: 15px; }
+        .tab { padding: 8px 16px; cursor: pointer; font-weight: 600; color: #6c757d; border-radius: 20px; border: 1px solid transparent; transition: all 0.2s; font-size: 0.9rem; background: #fff; }
+        .tab:hover { background: #e9ecef; }
+        .tab.active { background-color: var(--primary); color: white; box-shadow: 0 2px 5px rgba(0,123,255,0.3); border-color: var(--primary); }
+
+        .section-header { background: #e9ecef; padding: 10px 15px; border-radius: 6px; margin: 20px 0 10px 0; font-weight: bold; color: #495057; }
+        .question-card { border: 1px solid #e0e0e0; border-radius: 8px; padding: 15px; margin-bottom: 15px; background: #fff; transition: transform 0.1s; }
+        .question-card:hover { border-color: #b0b0b0; }
+        
+        .q-meta { font-size: 0.8em; text-transform: uppercase; color: #adb5bd; margin-bottom: 5px; font-weight: 700; letter-spacing: 0.5px; }
+        .q-text { font-weight: 600; margin-bottom: 12px; color: #2c3e50; font-size: 1.05rem; }
+        
+        /* Options Styles */
+        .options { list-style: none; padding: 0; margin: 0; }
+        .options li { background: #f8f9fa; border: 1px solid #dee2e6; padding: 10px 15px; margin-bottom: 6px; border-radius: 6px; cursor: pointer; transition: all 0.2s; position: relative; }
+        .options li:hover { background: #e2e6ea; }
+        .options li.correct { background-color: #d4edda; border-color: #c3e6cb; color: #155724; font-weight: 600; }
+        .options li.correct::after { content: "✓"; position: absolute; right: 15px; font-weight: bold; }
+        .options li.wrong { background-color: #f8d7da; border-color: #f5c6cb; color: #721c24; opacity: 0.8; }
+        .options li.wrong::after { content: "✕"; position: absolute; right: 15px; font-weight: bold; }
+        .options li.disabled { pointer-events: none; }
+
+        /* Fill in Blanks Button */
+        .reveal-wrapper { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+        .reveal-btn { background: var(--primary); color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; transition: background 0.2s; }
+        .reveal-btn:hover { background: #0056b3; }
+        .answer-text { font-weight: bold; color: var(--success); display: none; padding: 8px 12px; background: #d4edda; border-radius: 6px; border: 1px solid #c3e6cb; }
+
+        .footer { text-align: center; margin-top: 40px; font-size: 0.85em; color: #adb5bd; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🏥 Internal Medicine Quiz (Topics 1-10)</h1>
+    
+    <div class="tabs" id="tabContainer">
+        </div>
+
+    <div id="quizContent">
+        </div>
+
+    <div class="footer">Contains 300 Questions | Topics 1 to 10</div>
+</div>
+
+<script>
+    // --- DATA STORE (TOPICS 1-10) ---
+    const quizData = {
+        "Topic 1": {
+            title: "Topic 1: BP in Pulmonary Embolism",
+            questions: [
+                // Part A
+                { t: "MCQ", q: "Why does pulmonary embolism cause hypotension?", o: ["Increased LV preload", "Increased pulmonary vascular resistance", "Decreased respiratory drive", "Increased renal perfusion"], a: 1 },
+                { t: "MCQ", q: "A MAP value indicating poor organ perfusion is:", o: [">100", "70–90", "<65", "40–50"], a: 2 },
+                { t: "MCQ", q: "Which position is most appropriate for accurate BP measurement?", o: ["Supine", "Semi-Fowler", "Prone", "Trendelenburg"], a: 1 },
+                { t: "MCQ", q: "A cuff that is too small will give a falsely:", o: ["Low BP", "High BP", "Normal BP", "Unchanged BP"], a: 1 },
+                { t: "MCQ", q: "First nursing action when BP suddenly drops in PE is:", o: ["Call radiology", "Provide oxygen", "Start feeding", "Change position to prone"], a: 1 },
+                { t: "MCQ", q: "Main cause of right ventricular failure in PE:", o: ["Valve stenosis", "Pulmonary artery obstruction", "Arrhythmia", "Hypoglycemia"], a: 1 },
+                { t: "MCQ", q: "Normal MAP range:", o: ["20–40", "60–65", "70–100", ">120"], a: 2 },
+                { t: "MCQ", q: "Which factor does NOT affect BP accuracy?", o: ["Talking", "Pain", "Correct cuff size", "Eating chocolate"], a: 3 },
+                { t: "MCQ", q: "Contraindication for BP measurement on a specific arm:", o: ["Arm tattoo", "Arm with AV fistula", "Arm with deodorant", "Dry skin"], a: 1 },
+                { t: "MCQ", q: "A classical vital sign change in PE is:", o: ["Bradycardia", "Tachycardia", "Hypothermia", "Hypoglycemia"], a: 1 },
+                // Part B
+                { t: "FILL", q: "PE increases _________ vascular resistance.", a: "Pulmonary" },
+                { t: "FILL", q: "Hypotension results from decreased ________ ventricular output.", a: "Right" },
+                { t: "FILL", q: "MAP = ______ + 1/3 (SBP − ______).", a: "DBP; DBP" },
+                { t: "FILL", q: "Minimum MAP to maintain perfusion is ______ mmHg.", a: "65" },
+                { t: "FILL", q: "Patient should rest ______ minutes before measuring BP.", a: "3–5" },
+                { t: "FILL", q: "The arm must be at ______ level.", a: "Heart" },
+                { t: "FILL", q: "A cuff that is too large gives falsely ______ BP.", a: "Low" },
+                { t: "FILL", q: "First nurse action in hypotension: give ______.", a: "Oxygen" },
+                { t: "FILL", q: "PE can cause acute ______ ventricular failure.", a: "Right" },
+                { t: "FILL", q: "Systolic BP < ______ mmHg indicates instability.", a: "90" },
+                // Part C
+                { t: "TF", q: "PE increases right ventricular workload.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Speaking during BP measurement can alter results.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Trendelenburg position is ideal for accurate BP.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "PE always presents with hypertension.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "Cuff too small → falsely high BP.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "MAP < 65 indicates poor perfusion.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Measuring BP over clothing is acceptable.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "Tachycardia is common in PE.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Never measure BP in an arm with AV fistula.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Oxygen improves outcomes in hypotensive PE.", o: ["True", "False"], a: 0 }
+            ]
+        },
+        "Topic 2": {
+            title: "Topic 2: Insulin Therapy",
+            questions: [
+                // Part A
+                { t: "MCQ", q: "The most serious complication of insulin therapy is:", o: ["Hypertension", "Hypoglycemia", "Weight loss", "Diarrhea"], a: 1 },
+                { t: "MCQ", q: "Which insulin has NO peak?", o: ["Rapid acting", "Regular", "NPH", "Glargine"], a: 3 },
+                { t: "MCQ", q: "Most recommended site for SC injection:", o: ["Deltoid", "Abdomen", "Thigh only", "Buttock"], a: 1 },
+                { t: "MCQ", q: "Rotation of injection sites prevents:", o: ["Hypokalemia", "Lipodystrophy", "Weight gain", "Allergies"], a: 1 },
+                { t: "MCQ", q: "Insulin angle for normal adult:", o: ["30°", "45°", "60°", "90°"], a: 3 },
+                { t: "MCQ", q: "Hypoglycemia early sign:", o: ["Fever", "Sweating", "Cyanosis", "Vomiting"], a: 1 },
+                { t: "MCQ", q: "DKA patients require:", o: ["Oral insulin", "IV insulin", "IM insulin", "Inhaled insulin"], a: 1 },
+                { t: "MCQ", q: "Long-acting insulin must NOT be:", o: ["Mixed with other insulin", "Refrigerated", "Taken daily", "Stored in low light"], a: 0 },
+                { t: "MCQ", q: "Cause of hypokalemia during insulin therapy:", o: ["Insulin pushes K+ into cells", "Patient vomiting", "Dehydration", "Low sodium"], a: 0 },
+                { t: "MCQ", q: "Injection site absorption fastest in:", o: ["Arms", "Abdomen", "Buttocks", "Thighs"], a: 1 },
+                // Part B
+                { t: "FILL", q: "Long-acting insulin cannot be ________.", a: "Mixed" },
+                { t: "FILL", q: "Rotate sites to prevent ________.", a: "Lipodystrophy" },
+                { t: "FILL", q: "Hypoglycemia = blood glucose < ______ mg/dL.", a: "70" },
+                { t: "FILL", q: "First sign of hypoglycemia: ________.", a: "Sweating" },
+                { t: "FILL", q: "SC injection angle usually ______ degrees.", a: "90" },
+                { t: "FILL", q: "Insulin must not be injected into ______ skin.", a: "Inflamed" },
+                { t: "FILL", q: "In DKA we give insulin via ______ route.", a: "IV" },
+                { t: "FILL", q: "Insulin causes potassium to shift ______ cells.", a: "Into" },
+                { t: "FILL", q: "Rapid acting insulin starts working in ______ minutes.", a: "10–15" },
+                { t: "FILL", q: "Store insulin between ______°C.", a: "2–8" },
+                // Part C
+                { t: "TF", q: "Lipodystrophy results from repeated injections in same site.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Long-acting insulin has a significant peak.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "Insulin should be massaged after injection.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "Hypoglycemia can cause confusion and seizures.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Abdomen gives fastest absorption.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "You can mix Glargine with Regular insulin.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "Insulin should not be frozen.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "DKA requires IV insulin.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Rotate sites clockwise around abdomen.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Exercise increases insulin absorption speed.", o: ["True", "False"], a: 0 }
+            ]
+        },
+        "Topic 3": {
+            title: "Topic 3: LMWH in DVT",
+            questions: [
+                // Part A
+                { t: "MCQ", q: "LMWH works mainly by inhibiting:", o: ["Factor IX", "Factor Xa", "Platelets", "Fibrinogen"], a: 1 },
+                { t: "MCQ", q: "LMWH is given via:", o: ["IV", "SC", "IM", "Oral"], a: 1 },
+                { t: "MCQ", q: "LMWH is preferred in pregnancy because:", o: ["Cheap", "Does not cross placenta", "More powerful", "Better renal clearance"], a: 1 },
+                { t: "MCQ", q: "A dangerous complication of heparin therapy is:", o: ["Hyperkalemia", "HIT (thrombocytopenia)", "Fever", "Weight gain"], a: 1 },
+                { t: "MCQ", q: "Injection site for LMWH:", o: ["Arm", "Abdomen", "Thigh", "Gluteal"], a: 1 },
+                { t: "MCQ", q: "What should NOT be done after LMWH injection?", o: ["Massage site", "Assess bruising", "Monitor platelets", "Check bleeding"], a: 0 },
+                { t: "MCQ", q: "Platelet count for suspected HIT:", o: ["Increase", "Stable", "Drop > 50%", "Drop < 5%"], a: 2 },
+                { t: "MCQ", q: "Contraindication for LMWH:", o: ["Platelets 300,000", "Normal INR", "Active bleeding", "Stable hypertension"], a: 2 },
+                { t: "MCQ", q: "LMWH dosing is based on:", o: ["Weight", "Height", "Age", "BP"], a: 0 },
+                { t: "MCQ", q: "LMWH is monitored by:", o: ["aPTT", "Anti-Xa levels", "INR", "PT"], a: 1 },
+                // Part B
+                { t: "FILL", q: "LMWH inhibits Factor ______ most strongly.", a: "Xa" },
+                { t: "FILL", q: "Route of administration is ______.", a: "SC" },
+                { t: "FILL", q: "Never ______ injection site after giving LMWH.", a: "Massage" },
+                { t: "FILL", q: "Major complication: ______.", a: "HIT" },
+                { t: "FILL", q: "HIT results in a drop in ______ count.", a: "Platelet" },
+                { t: "FILL", q: "LMWH absorption best in ______ area.", a: "Abdomen" },
+                { t: "FILL", q: "Contraindication: active ______.", a: "Bleeding" },
+                { t: "FILL", q: "Pregnancy-safe because it does not cross ______.", a: "Placenta" },
+                { t: "FILL", q: "Mechanism: enhances ______ III activity.", a: "Antithrombin" },
+                { t: "FILL", q: "Injection should be given at least ______ inches from the umbilicus.", a: "2" },
+                // Part C
+                { t: "TF", q: "LMWH can be given IM.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "HIT can occur even with LMWH.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Massaging the injection site is recommended.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "LMWH is safe in renal failure without adjustment.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "LMWH should be injected into abdomen folds.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Patients must be monitored for bruising.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "LMWH does not require daily platelet monitoring.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "LMWH can cause bleeding.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "LMWH is reversed fully by protamine.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "LMWH can prevent pulmonary embolism.", o: ["True", "False"], a: 0 }
+            ]
+        },
+        "Topic 4": {
+            title: "Topic 4: Blood Sampling in MI",
+            questions: [
+                { t: "MCQ", q: "The gold standard biomarker for diagnosing MI is:", o: ["CK", "CK-MB", "Troponin I/T", "LDH"], a: 2 },
+                { t: "MCQ", q: "Troponin must be rechecked because:", o: ["It fluctuates randomly", "It rises slowly over hours", "It drops immediately after onset", "It is unreliable"], a: 1 },
+                { t: "MCQ", q: "The most appropriate vein for routine blood sampling:", o: ["Femoral vein", "Median cubital vein", "External jugular vein", "Carotid artery"], a: 1 },
+                { t: "MCQ", q: "What is the correct order of draw for troponin?", o: ["Blue → Red", "Red → Purple", "Red/Yellow → Others", "Any order"], a: 2 },
+                { t: "MCQ", q: "Which symptom suggests an acute MI?", o: ["Diarrhea", "Left chest pain", "Urticaria", "Tinnitus"], a: 1 },
+                { t: "MCQ", q: "Why avoid drawing blood near an IV infusion site?", o: ["The patient feels pain", "It may dilute the sample", "It increases infection", "It causes hypoglycemia"], a: 1 },
+                { t: "MCQ", q: "What should the nurse do immediately after blood draw?", o: ["Shake tube vigorously", "Apply pressure", "Place tube in freezer", "Lay patient flat"], a: 1 },
+                { t: "MCQ", q: "Which combination is correct timing for troponin tests?", o: ["0h – 2h – 24h", "0h – 3h – 6h", "0h – 1h – 2h", "Any random interval"], a: 1 },
+                { t: "MCQ", q: "A priority nursing assessment for MI is:", o: ["Gait", "Respiratory pattern", "ECG", "Pupils"], a: 2 },
+                { t: "MCQ", q: "Which tube is used for serum troponin?", o: ["Red/Yellow top", "Blue top", "Purple top", "Green top"], a: 0 },
+                { t: "FILL", q: "Troponin rises ______ hours after MI onset.", a: "3–6" },
+                { t: "FILL", q: "Troponin testing must be repeated at 0h, ______h, and ______h.", a: "3; 6" },
+                { t: "FILL", q: "The preferred vein for venipuncture is ______.", a: "Median cubital vein" },
+                { t: "FILL", q: "Apply pressure for at least ______ minutes after blood draw.", a: "3–5" },
+                { t: "FILL", q: "Avoid drawing blood from an arm with ongoing ______ infusion.", a: "IV" },
+                { t: "FILL", q: "Chest pain radiating to the ______ is typical for MI.", a: "Left arm/shoulder" },
+                { t: "FILL", q: "CK-MB is ______ specific than troponin.", a: "Less" },
+                { t: "FILL", q: "Always label tubes ______ venipuncture.", a: "Before" },
+                { t: "FILL", q: "Normal troponin is typically < ______ ng/mL.", a: "0.04" },
+                { t: "FILL", q: "For potassium testing, avoid ______ of the fist.", a: "Pumping" },
+                { t: "TF", q: "Troponin is more specific than CK-MB.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Tourniquet should be applied for more than 2 minutes.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "Blood should be drawn opposite to the IV infusion site.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Hemolysis may falsely elevate potassium.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Chest pain that improves with rest indicates MI.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "Troponin can be normal in early MI.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Cold hands may make venipuncture difficult.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Troponin is released when myocardial cells die.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Repeated troponin is unnecessary once first value is normal.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "Excessive squeezing of fist increases potassium results.", o: ["True", "False"], a: 0 }
+            ]
+        },
+        "Topic 5": {
+            title: "Topic 5: NG Tube in Cirrhosis",
+            questions: [
+                { t: "MCQ", q: "NG tube is risky in cirrhosis mainly because of:", o: ["Renal failure", "Esophageal varices", "Ascites", "Constipation"], a: 1 },
+                { t: "MCQ", q: "NG insertion should be stopped immediately if:", o: ["Patient sneezes", "Patient talks", "Bleeding occurs", "Patient burps"], a: 2 },
+                { t: "MCQ", q: "Best confirmation method for NG tube placement:", o: ["Inject air and listen", "Ask patient if they feel tube", "X-ray", "Smell aspirate"], a: 2 },
+                { t: "MCQ", q: "Which is NOT an indication for NG tube in cirrhosis?", o: ["Malnutrition", "Coma", "Variceal bleeding", "Medication administration"], a: 2 },
+                { t: "MCQ", q: "Before NG insertion, the nurse should check:", o: ["Blood lipid levels", "INR & platelets", "Serum calcium", "Cholesterol"], a: 1 },
+                { t: "MCQ", q: "Contraindication for NG tube:", o: ["Nausea", "Esophageal varices", "Fever", "Chronic gastritis"], a: 1 },
+                { t: "MCQ", q: "NG tube can cause which dangerous complication in cirrhosis?", o: ["Liver enlargement", "Variceal rupture", "Chest wheezing", "Hepatic fever"], a: 1 },
+                { t: "MCQ", q: "Ideal patient position for NG insertion:", o: ["Supine", "Left lateral", "High Fowler", "Trendelenburg"], a: 2 },
+                { t: "MCQ", q: "Lubrication of NG tube helps prevent:", o: ["MI", "Bleeding", "Kidney injury", "Ascites"], a: 1 },
+                { t: "MCQ", q: "After insertion, gastric aspirate pH should be:", o: [">7", "4–6", "<4", "Neutral"], a: 2 },
+                { t: "FILL", q: "Main risk of NG tube in cirrhosis is ________.", a: "Varices / Bleeding" },
+                { t: "FILL", q: "Check INR and ______ before insertion.", a: "Platelets" },
+                { t: "FILL", q: "NG tube insertion must stop if ______ occurs.", a: "Bleeding" },
+                { t: "FILL", q: "Gold standard for confirmation is ______.", a: "X-ray" },
+                { t: "FILL", q: "Patient should be in ______ Fowler position.", a: "High" },
+                { t: "FILL", q: "Cirrhotic patients often have low ______ count.", a: "Platelet" },
+                { t: "FILL", q: "NG tube should not be inserted after recent variceal ______.", a: "Banding" },
+                { t: "FILL", q: "Gastric aspirate pH < ______ suggests correct placement.", a: "4" },
+                { t: "FILL", q: "NG tube size is measured from nose → ear → ______.", a: "Xiphoid" },
+                { t: "FILL", q: "Tube must be secured to prevent accidental ______.", a: "Dislodgement" },
+                { t: "TF", q: "NG tube insertion is safe in patients with active variceal bleeding.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "NG tube can cause aspiration pneumonia.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "X-ray is the most reliable confirmation.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Severe coagulopathy increases bleeding risk during insertion.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "NG tube may help decompress stomach in ascites.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "NG tube should be lubricated before insertion.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Forcing the NG tube can cause perforation.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Coughing during insertion is normal and expected.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "Suction must be checked regularly.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "NG tube can be inserted in unconscious patients.", o: ["True", "False"], a: 0 }
+            ]
+        },
+        "Topic 6": {
+            title: "Topic 6: Male Cath in BPH",
+            questions: [
+                { t: "MCQ", q: "In BPH, the preferred catheter is:", o: ["Straight catheter", "Foley 12 Fr", "Coude catheter", "Silicone 8 Fr"], a: 2 },
+                { t: "MCQ", q: "Why is Coude catheter preferred?", o: ["Cheaper", "Softer", "Curved tip bypasses obstruction", "Less sterile"], a: 2 },
+                { t: "MCQ", q: "What should the nurse do if resistance is felt?", o: ["Force insertion", "Withdraw slightly", "Stop immediately", "Ask patient to cough"], a: 2 },
+                { t: "MCQ", q: "Sign of urethral injury:", o: ["Fever", "Blood at meatus", "Cough", "Edema"], a: 1 },
+                { t: "MCQ", q: "BPH catheter size commonly used:", o: ["6–8 Fr", "10–12 Fr", "14–18 Fr", "22–24 Fr"], a: 2 },
+                { t: "MCQ", q: "Lubricant commonly used before catheter insertion:", o: ["Lidocaine gel", "Vaseline", "Alcohol", "Water"], a: 0 },
+                { t: "MCQ", q: "Best patient position for male catheterization:", o: ["Sitting", "Prone", "Supine", "Side-lying"], a: 2 },
+                { t: "MCQ", q: "Which is NOT an indication for catheterization?", o: ["Acute urinary retention", "Monitoring urine", "Patient refuses", "Bladder irrigation"], a: 2 },
+                { t: "MCQ", q: "Male urethra length is approx:", o: ["2 cm", "4 cm", "15–20 cm", "50 cm"], a: 2 },
+                { t: "MCQ", q: "After balloon inflation, the nurse should:", o: ["Pull firmly", "Pull gently to feel resistance", "Deflate balloon", "Push catheter deeper"], a: 1 },
+                { t: "FILL", q: "BPH causes urethral ______.", a: "Compression" },
+                { t: "FILL", q: "Preferred catheter type: ______ catheter.", a: "Coude" },
+                { t: "FILL", q: "If resistance occurs, ______ insertion.", a: "Stop" },
+                { t: "FILL", q: "Blood at meatus indicates possible ______ injury.", a: "Urethral" },
+                { t: "FILL", q: "Use at least ______ Fr catheter.", a: "14–18" },
+                { t: "FILL", q: "Lubricant with anesthetic: ______ gel.", a: "Lidocaine" },
+                { t: "FILL", q: "Insert catheter until ______ flows.", a: "Urine" },
+                { t: "FILL", q: "Male urethra is approximately ______ cm long.", a: "15–20" },
+                { t: "FILL", q: "Balloon is inflated with sterile ______.", a: "Water" },
+                { t: "FILL", q: "Avoid inserting catheter in suspected ______ trauma.", a: "Urethral" },
+                { t: "TF", q: "Coude catheter has a curved tip.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Forceful insertion can cause false passage.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Catheter can be inserted without lubrication.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "Penis should be held at 90 degrees.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Vaseline is recommended for lubrication.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "A 14–18 Fr catheter is appropriate for adult males.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Resistance means the nurse should push harder.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "Hematuria may occur after traumatic insertion.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Balloons must only be inflated once catheter is in bladder.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Catheter insertion is sterile technique.", o: ["True", "False"], a: 0 }
+            ]
+        },
+        "Topic 7": {
+            title: "Topic 7: Female Cath",
+            questions: [
+                { t: "MCQ", q: "Main reason to catheterize severe urinary incontinence:", o: ["Cure incontinence", "Prevent skin breakdown", "Increase urine retention", "Reduce urine production"], a: 1 },
+                { t: "MCQ", q: "Preferred female catheter size:", o: ["6–8 Fr", "10–12 Fr", "14–16 Fr", "20–22 Fr"], a: 2 },
+                { t: "MCQ", q: "Which is a contraindication for female catheterization?", o: ["Mild dehydration", "Vulvar infection", "Anxiety", "Frequent urination"], a: 1 },
+                { t: "MCQ", q: "The patient should be positioned in:", o: ["Prone", "Dorsal recumbent", "Lateral", "Sitting"], a: 1 },
+                { t: "MCQ", q: "After urine starts flowing, advance the catheter:", o: ["0.5 cm", "1 cm", "2–3 cm", "5 cm"], a: 2 },
+                { t: "MCQ", q: "Best way to prevent catheter-associated UTI:", o: ["Daily catheter changes", "Maintain closed drainage system", "Use hot water on catheter", "Apply powder"], a: 1 },
+                { t: "MCQ", q: "Which is NOT an indication for catheterization?", o: ["Accurate urine output measurement", "Severe incontinence", "Neurogenic bladder", "Patient convenience"], a: 3 },
+                { t: "MCQ", q: "The balloon should be inflated:", o: ["In the urethra", "In the bladder", "Outside the vagina", "Before insertion"], a: 1 },
+                { t: "MCQ", q: "Most common complication:", o: ["Pneumonia", "UTI", "Heart failure", "Hypertension"], a: 1 },
+                { t: "MCQ", q: "Catheter drainage bag must be placed:", o: ["Above bladder level", "On ceiling", "Below bladder level", "Under pillow"], a: 2 },
+                { t: "FILL", q: "Female catheterization helps prevent ______ breakdown.", a: "Skin" },
+                { t: "FILL", q: "Preferred catheter size is ______ Fr.", a: "14–16" },
+                { t: "FILL", q: "Contraindication: ______ infection.", a: "Vulvar" },
+                { t: "FILL", q: "Insert catheter until ______ flows.", a: "Urine" },
+                { t: "FILL", q: "Advance catheter ______ cm after urine appears.", a: "2–3" },
+                { t: "FILL", q: "Inflate balloon with ______ water.", a: "Sterile" },
+                { t: "FILL", q: "Keep drainage bag ______ bladder level.", a: "Below" },
+                { t: "FILL", q: "Maintaining ______ drainage system prevents infection.", a: "Closed" },
+                { t: "FILL", q: "Daily ______ care is required to reduce UTI.", a: "Perineal" },
+                { t: "FILL", q: "Never inflate balloon in the ______.", a: "Urethra" },
+                { t: "TF", q: "Female urethra is shorter than male urethra.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Catheter insertion requires sterile technique.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Balloon should be inflated as soon as catheter enters vagina.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "Drainage bag must stay below bladder.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Powder application prevents UTI.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "Female catheterization is easier than male.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Catheter should be secured to prevent pulling.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "If catheter enters vagina, remove and reuse same catheter.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "Vulvar infection increases risk of ascending infection.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Perineal care should be done daily.", o: ["True", "False"], a: 0 }
+            ]
+        },
+        "Topic 8": {
+            title: "Topic 8: Transfusion Therapy",
+            questions: [
+                { t: "MCQ", q: "First nursing action in a transfusion reaction:", o: ["Slow infusion", "STOP transfusion", "Change bed", "Give meal"], a: 1 },
+                { t: "MCQ", q: "Severe reaction usually occurs within:", o: ["First 5 minutes", "First 15 minutes", "First hour", "After 4 hours"], a: 1 },
+                { t: "MCQ", q: "What must be checked BEFORE transfusion?", o: ["Patient BP only", "Blood type and crossmatch", "Patient’s lunch", "Platelet function tests"], a: 1 },
+                { t: "MCQ", q: "Which complication is pulmonary edema due to overload?", o: ["TRALI", "TACO", "DIC", "Allergic rash"], a: 1 },
+                { t: "MCQ", q: "Which blood component is used for anemia in surgery?", o: ["FFP", "Platelets", "RBCs", "Cryoprecipitate"], a: 2 },
+                { t: "MCQ", q: "Most common sign of acute hemolytic reaction:", o: ["Fever and flank pain", "Leg swelling", "Hair loss", "Muscle twitch"], a: 0 },
+                { t: "MCQ", q: "Correct cannula size for blood transfusion:", o: ["24G", "22G", "18–20G", "14G"], a: 2 },
+                { t: "MCQ", q: "A nurse must stay with a patient during first ______ minutes of transfusion.", o: ["5", "10", "15", "30"], a: 2 },
+                { t: "MCQ", q: "Blood must be given within ______ hours of start.", o: ["1", "2", "4", "8"], a: 2 },
+                { t: "MCQ", q: "What fluid should be used to keep vein open after reaction?", o: ["Dextrose", "LR", "Normal saline", "Tap water"], a: 2 },
+                { t: "FILL", q: "First action in reaction: ______ transfusion.", a: "Stop" },
+                { t: "FILL", q: "Major hemolytic reaction sign: ______ pain + fever.", a: "Flank" },
+                { t: "FILL", q: "TACO is ______ overload.", a: "Volume" },
+                { t: "FILL", q: "TRALI is acute lung ______.", a: "Injury" },
+                { t: "FILL", q: "Blood must be completed within ______ hours.", a: "4" },
+                { t: "FILL", q: "Only ______ saline can run with blood.", a: "Normal" },
+                { t: "FILL", q: "Nurse must remain with patient for first ______ minutes.", a: "15" },
+                { t: "FILL", q: "Transfusion requires baseline ______ signs.", a: "Vital" },
+                { t: "FILL", q: "Consent must be obtained ______ transfusion.", a: "Before" },
+                { t: "FILL", q: "Two people must ______ blood products before giving.", a: "Verify" },
+                { t: "TF", q: "Transfusion reaction needs immediate stopping of blood.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Dextrose solution is safe to infuse with blood.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "Fever may indicate transfusion reaction.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "TRALI affects lungs.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "TACO is circulatory overload.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Nurse can leave room during first 15 minutes.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "Blood should be warmed in hot water.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "Misidentification is a major cause of hemolytic reaction.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Blood must be stored at room temperature.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "Blood administration uses sterile technique.", o: ["True", "False"], a: 0 }
+            ]
+        },
+        "Topic 9": {
+            title: "Topic 9: Dehydration Infusion",
+            questions: [
+                { t: "MCQ", q: "First-line IV fluid for isotonic dehydration:", o: ["0.9% Normal Saline", "3% Hypertonic saline", "D5W", "Tap water"], a: 0 },
+                { t: "MCQ", q: "Best indicator of hydration status:", o: ["Heart rate", "Urine output", "Skin color", "Appetite"], a: 1 },
+                { t: "MCQ", q: "What condition contraindicates aggressive hydration?", o: ["Fever", "Diarrhea", "Heart failure", "Headache"], a: 2 },
+                { t: "MCQ", q: "What is the most dangerous complication of overhydration?", o: ["Rash", "Pulmonary edema", "Weight loss", "Fever"], a: 1 },
+                { t: "MCQ", q: "Hypotonic saline (0.45%) is used for:", o: ["Hypernatremia", "Hypoglycemia", "Shock", "Hypothermia"], a: 0 },
+                { t: "MCQ", q: "In dehydration, which sign is most significant?", o: ["Warm skin", "Dry mucous membranes", "Increased appetite", "Strong pulse"], a: 1 },
+                { t: "MCQ", q: "Which IV cannula size is best for rapid hydration?", o: ["24G", "22G", "20G", "16G"], a: 2 },
+                { t: "MCQ", q: "Which electrolyte is most affected by dehydration?", o: ["Sodium", "Copper", "Iron", "Zinc"], a: 0 },
+                { t: "MCQ", q: "Normal urine output goal:", o: ["0.2 mL/kg/hr", "0.5 mL/kg/hr", "2 mL/kg/hr", "5 mL/kg/hr"], a: 1 },
+                { t: "MCQ", q: "Signs of fluid overload include:", o: ["Dry tongue", "Crackles in lungs", "Flat veins", "Hypotension"], a: 1 },
+                { t: "FILL", q: "First-line fluid for dehydration is ________.", a: "Normal saline" },
+                { t: "FILL", q: "______ output is best indicator of hydration.", a: "Urine" },
+                { t: "FILL", q: "Avoid aggressive hydration in ______ failure.", a: "Heart" },
+                { t: "FILL", q: "Overhydration can cause pulmonary ______.", a: "Edema" },
+                { t: "FILL", q: "Hypotonic saline treats high ______ levels.", a: "Sodium" },
+                { t: "FILL", q: "Dehydration causes dry ______ membranes.", a: "Mucous" },
+                { t: "FILL", q: "Normal urine output > ______ mL/kg/hr.", a: "0.5" },
+                { t: "FILL", q: "A common site complication is ________.", a: "Infiltration" },
+                { t: "FILL", q: "Prime the IV ______ before starting.", a: "Line" },
+                { t: "FILL", q: "Edema + crackles = fluid ______.", a: "Overload" },
+                { t: "TF", q: "NS 0.9% is safe in shock.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "3% saline is used for routine hydration.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "Crackles indicate fluid overload.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Hypotonic fluids are avoided in acute shock.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Dehydration often leads to tachycardia.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "NS can cause hyperchloremic acidosis if overused.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "LR is good for burn patients.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Hypovolemia can cause low urine output.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "D5W is ideal for severe dehydration.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "Elderly patients are at higher risk of overload.", o: ["True", "False"], a: 0 }
+            ]
+        },
+        "Topic 10": {
+            title: "Topic 10: IM Injection",
+            questions: [
+                { t: "MCQ", q: "First-line IM antibiotic for severe tonsillitis:", o: ["Amoxicillin", "Benzathine penicillin G", "Ciprofloxacin", "Erythromycin"], a: 1 },
+                { t: "MCQ", q: "Why must you ask about penicillin allergy?", o: ["Causes constipation", "Causes dry mouth", "Risk of fatal anaphylaxis", "It is expensive"], a: 2 },
+                { t: "MCQ", q: "Steroid often used in tonsillitis:", o: ["Dexamethasone", "Prednisone IV", "Hydralazine", "Furosemide"], a: 0 },
+                { t: "MCQ", q: "Best IM injection site for thick antibiotics:", o: ["Deltoid", "Ventrogluteal", "Wrist", "Foot"], a: 1 },
+                { t: "MCQ", q: "Which technique is used to prevent drug leakage?", o: ["Flushing", "Z-track", "Pinch", "Massage"], a: 1 },
+                { t: "MCQ", q: "First sign of anaphylaxis:", o: ["Leg swelling", "Rash + wheezing", "Red eyes", "Knee pain"], a: 1 },
+                { t: "MCQ", q: "After injection, nurse must monitor patient for:", o: ["1 minute", "5 minutes", "15–20 minutes", "2 hours"], a: 2 },
+                { t: "MCQ", q: "IM needle size often used:", o: ["25G, ½ inch", "22G, 1–1.5 inch", "30G insulin needle", "18G IV needle"], a: 1 },
+                { t: "MCQ", q: "Which is NOT a contraindication?", o: ["Penicillin allergy", "Severe coagulopathy", "Active wheezing", "Muscle tenderness"], a: 3 },
+                { t: "MCQ", q: "Purpose of dexamethasone injection:", o: ["Kill bacteria", "Reduce airway edema", "Lower BP", "Increase urine"], a: 1 },
+                { t: "FILL", q: "First-line antibiotic is Benzathine ________.", a: "Penicillin" },
+                { t: "FILL", q: "Ask about ______ allergy before injection.", a: "Penicillin" },
+                { t: "FILL", q: "Steroid used: ________.", a: "Dexamethasone" },
+                { t: "FILL", q: "Preferred IM site: ______gluteal.", a: "Ventro" },
+                { t: "FILL", q: "Needle inserted at ______ degrees.", a: "90" },
+                { t: "FILL", q: "Z-track prevents drug ______.", a: "Leakage" },
+                { t: "FILL", q: "Observe patient for ______ minutes post-injection.", a: "15–20" },
+                { t: "FILL", q: "Do NOT ______ injection site.", a: "Massage" },
+                { t: "FILL", q: "IM injection is a ______ technique.", a: "Sterile" },
+                { t: "FILL", q: "Anaphylaxis affects ______ first.", a: "Airways" },
+                { t: "TF", q: "IM penicillin can cause anaphylaxis.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Deltoid is ideal for penicillin G.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "Z-track prevents staining and irritation.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Needle should be withdrawn immediately after injecting.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "IM antibiotics may be painful.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Dexamethasone reduces inflammation.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "IM injection must use sterile technique.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Patient must stay for observation after injection.", o: ["True", "False"], a: 0 },
+                { t: "TF", q: "Massage improves penicillin absorption.", o: ["True", "False"], a: 1 },
+                { t: "TF", q: "Penicillin overdose causes hypertension.", o: ["True", "False"], a: 1 }
+            ]
+        }
+    };
+
+    // --- APP LOGIC ---
+    function init() {
+        const tabContainer = document.getElementById('tabContainer');
+        let isFirst = true;
+
+        for (const key in quizData) {
+            const btn = document.createElement('div');
+            btn.className = `tab ${isFirst ? 'active' : ''}`;
+            btn.innerText = quizData[key].title;
+            btn.onclick = () => loadTopic(key, btn);
+            tabContainer.appendChild(btn);
+            if (isFirst) {
+                loadTopic(key, btn);
+                isFirst = false;
+            }
+        }
+    }
+
+    function loadTopic(key, btnElement) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        btnElement.classList.add('active');
+
+        const contentDiv = document.getElementById('quizContent');
+        contentDiv.innerHTML = "";
+        
+        const data = quizData[key];
+        const h2 = document.createElement('div');
+        h2.className = "section-header";
+        h2.innerText = data.title;
+        contentDiv.appendChild(h2);
+
+        data.questions.forEach((item, idx) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+
+            const meta = document.createElement('div');
+            meta.className = 'q-meta';
+            meta.innerText = `${item.t} - Question ${idx + 1}`;
+            card.appendChild(meta);
+
+            const qText = document.createElement('div');
+            qText.className = 'q-text';
+            qText.innerText = item.q;
+            card.appendChild(qText);
+
+            if (item.t === "MCQ" || item.t === "TF") {
+                const ul = document.createElement('ul');
+                ul.className = 'options';
+                item.o.forEach((optText, i) => {
+                    const li = document.createElement('li');
+                    li.innerText = optText;
+                    li.onclick = () => {
+                        const allLis = ul.querySelectorAll('li');
+                        allLis.forEach(l => l.classList.add('disabled'));
+                        if (i === item.a) {
+                            li.classList.add('correct');
+                        } else {
+                            li.classList.add('wrong');
+                            allLis[item.a].classList.add('correct');
+                        }
+                    };
+                    ul.appendChild(li);
+                });
+                card.appendChild(ul);
+            } else if (item.t === "FILL") {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'reveal-wrapper';
+                
+                const btn = document.createElement('button');
+                btn.className = 'reveal-btn';
+                btn.innerText = 'Show Answer';
+                
+                const ans = document.createElement('span');
+                ans.className = 'answer-text';
+                ans.innerText = item.a;
+
+                btn.onclick = () => {
+                    btn.style.display = 'none';
+                    ans.style.display = 'inline-block';
+                };
+
+                wrapper.appendChild(btn);
+                wrapper.appendChild(ans);
+                card.appendChild(wrapper);
+            }
+
+            contentDiv.appendChild(card);
+        });
+    }
+
+    // Start
+    init();
+
+</script>
+
+</body>
+</html>
